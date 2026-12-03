@@ -16,8 +16,8 @@ A lightweight Go CLI utility for concurrently fetching web pages, extracting cle
 Requires **Go 1.27+**.
 
 ```bash
-git clone <repository-url>
-cd <repository-dir>
+git clone https://github.com/KamikottoGG/Deadrush
+cd https://github.com/KamikottoGG/Deadrush
 go mod tidy
 ```
 
@@ -27,7 +27,7 @@ Save each URL into a separate `.txt` file:
 
 ```bash
 go run ./cmd/main \
-  --links [https://example.com/page1](https://example.com/page1) [https://example.com/page2](https://example.com/page2) \
+  --links https://example.com/page1 https://example.com/page2 \
   --output-dir ./parsed \
   --max-workers 10 \
   --timeout 10
