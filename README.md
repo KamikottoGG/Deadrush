@@ -37,7 +37,7 @@ Bundle all extracted pages into `./parsed/output.txt`:
 
 ```bash
 go run ./cmd/main \
-  --links [https://example.com/page1](https://example.com/page1) [https://example.com/page2](https://example.com/page2) \
+  --links https://example.com/page1 https://example.com/page2 \
   --output-dir ./parsed \
   --one-file
 ```
