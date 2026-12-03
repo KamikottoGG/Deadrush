@@ -1,0 +1,613 @@
+
+<=========== START OF FILE: cmd/help/run.go ===========>
+package help
+
+import (
+	"fmt"
+	"strings"
+)
+
+func writeParam(sb *strings.Builder, param, desc string) {
+	sb.WriteString("  ")
+	sb.WriteString(param)
+	sb.WriteByte('\t')
+	sb.WriteString(desc)
+	sb.WriteByte('\n')
+}
+
+func Run() {
+	//	`
+	//Deadrush usage args:
+	//	--help - Prints this help message
+	//	--links - Parses presented links
+	//	--output-dir - Output directory for created files
+	//`
+
+	sb := &strings.Builder{}
+
+	sb.WriteString("Deadrush usage:\n")
+	writeParam(sb, "--help", "Show help information")
+	writeParam(sb, "--output-dir", "Output directory path")
+	writeParam(sb, "--links LINKS", "Links list(use space as separator)")
+	writeParam(sb, "--max-workers=int", "The max count of workers at one time(default 10)")
+	//writeParam(sb, "--no-concurent", "Use not concurrent mode(single thread)")
+	fmt.Println(sb.String())
+}
+
+<=========== END OF FILE: cmd/help/run.go ===========>
+
+<=========== START OF FILE: cmd/main/main.go ===========>
+package main
+
+import (
+	cmdHelp "deadrush/cmd/help"
+	a "deadrush/internal/args"
+	"deadrush/internal/parser"
+	"net/http"
+
+	"fmt"
+
+	"os"
+)
+
+func main() {
+
+	args, err := a.GetArgs(os.Args)
+
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	if args.HelpMode {
+		cmdHelp.Run()
+		return
+	}
+
+	c := http.Client{
+		Timeout: args.Timeout,
+	}
+
+	parsed := parser.ConcurrentParse(func() []string {
+		s := make([]string, 0)
+
+		for _, v := range args.Links {
+			s = append(s, v.String())
+		}
+
+		return s
+	}(), args.MaxWorkers, &c)
+
+	if args.OneFile {
+		if err := parser.SaveParsedFile(parsed, args.OutputDirPath); err != nil {
+			fmt.Println(err)
+			return
+		}
+		return
+	}
+
+	if err := parser.SaveParsedFiles(parsed, args.OutputDirPath); err != nil {
+		fmt.Println(err)
+		return
+	}
+
+}
+
+<=========== END OF FILE: cmd/main/main.go ===========>
+
+<=========== START OF FILE: go.mod ===========>
+module deadrush
+
+go 1.27
+
+require golang.org/x/net v0.63.0
+
+require (
+	charm.land/bubbletea/v2 v2.2.0 // indirect
+	github.com/charmbracelet/colorprofile v0.4.3 // indirect
+	github.com/charmbracelet/ultraviolet v0.0.0-20261008173134-6b8d4baf91b4 // indirect
+	github.com/charmbracelet/x/ansi v0.12.0 // indirect
+	github.com/charmbracelet/x/term v0.2.2 // indirect
+	github.com/charmbracelet/x/termios v0.1.1 // indirect
+	github.com/charmbracelet/x/windows v0.2.2 // indirect
+	github.com/clipperhouse/displaywidth v0.11.0 // indirect
+	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
+	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
+	github.com/mattn/go-runewidth v0.0.30 // indirect
+	github.com/muesli/cancelreader v0.2.2 // indirect
+	github.com/rivo/uniseg v0.4.7 // indirect
+	github.com/xo/terminfo v1.0.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+)
+
+<=========== END OF FILE: go.mod ===========>
+
+<=========== START OF FILE: go.sum ===========>
+charm.land/bubbletea/v2 v2.2.0 h1:qeO/8WGuwjkiptxsa381BxIDvAiRs+/AIwK65KQhfIA=
+charm.land/bubbletea/v2 v2.2.0/go.mod h1:iQhXpKZdI+MYXzldkoJx/bV/EbGGvw3yrgyaqK5s+No=
+github.com/charmbracelet/colorprofile v0.4.3 h1:QPa1IWkYI+AOB+fE+mg/5/4HRMZcaXex9t5KX76i20Q=
+github.com/charmbracelet/colorprofile v0.4.3/go.mod h1:/zT4BhpD5aGFpqQQqw7a+VtHCzu+zrQtt1zhMt9mR4Q=
+github.com/charmbracelet/ultraviolet v0.0.0-20261008173134-6b8d4baf91b4 h1:hISLzUbwcvJbGoNR6A3L/TpguRRnACBmZOee8LcHLJw=
+github.com/charmbracelet/ultraviolet v0.0.0-20261008173134-6b8d4baf91b4/go.mod h1:aJDVk+WOVM1K04rdc/71PMPoUGfjxjhvXfP3Pjz1Zio=
+github.com/charmbracelet/x/ansi v0.12.0 h1:jnU2i7TOTBWrXQdkkQ8JUEDUkQDIR+ED2zRlh+XqcC0=
+github.com/charmbracelet/x/ansi v0.12.0/go.mod h1:DG/hpOnaI2QJ/KMMqLL2h0KVhluuJLazf8973P+Vy5w=
+github.com/charmbracelet/x/term v0.2.2 h1:xVRT/S2ZcKdhhOuSP4t5cLi5o+JxklsoEObBSgfgZRk=
+github.com/charmbracelet/x/term v0.2.2/go.mod h1:kF8CY5RddLWrsgVwpw4kAa6TESp6EB5y3uxGLeCqzAI=
+github.com/charmbracelet/x/termios v0.1.1 h1:o3Q2bT8eqzGnGPOYheoYS8eEleT5ZVNYNy8JawjaNZY=
+github.com/charmbracelet/x/termios v0.1.1/go.mod h1:rB7fnv1TgOPOyyKRJ9o+AsTU/vK5WHJ2ivHeut/Pcwo=
+github.com/charmbracelet/x/windows v0.2.2 h1:IofanmuvaxnKHuV04sC0eBy/smG6kIKrWG2/jYn2GuM=
+github.com/charmbracelet/x/windows v0.2.2/go.mod h1:/8XtdKZzedat74NQFn0NGlGL4soHB0YQZrETF96h75k=
+github.com/clipperhouse/displaywidth v0.11.0 h1:lBc6kY44VFw+TDx4I8opi/EtL9m20WSEFgwIwO+UVM8=
+github.com/clipperhouse/displaywidth v0.11.0/go.mod h1:bkrFNkf81G8HyVqmKGxsPufD3JhNl3dSqnGhOoSD/o0=
+github.com/clipperhouse/uax29/v2 v2.7.0 h1:+gs4oBZ2gPfVrKPthwbMzWZDaAFPGYK72F0NJv2v7Vk=
+github.com/clipperhouse/uax29/v2 v2.7.0/go.mod h1:EFJ2TJMRUaplDxHKj1qAEhCtQPW2tJSwu5BF98AuoVM=
+github.com/lucasb-eyer/go-colorful v1.4.1 h1:1EO+WB73+EH8EVbzlrG3KLAfEypQWVHIBqlTf+2hNss=
+github.com/lucasb-eyer/go-colorful v1.4.1/go.mod h1:R4dSotOR9KMtayYi1e77YzuveK+i7ruzyGqttikkLy0=
+github.com/mattn/go-runewidth v0.0.30 h1:+KUuiDA4fF0R1p5FeueHefjDm+GIM+kWfFnDjybOPgk=
+github.com/mattn/go-runewidth v0.0.30/go.mod h1:3qAiGCV4Koz/yuveO58qUefmUTRm8r0IGEXZ9jeHp/8=
+github.com/muesli/cancelreader v0.2.2 h1:3I4Kt4BQjOR54NavqnDogx/MIoWBFa0StPA8ELUXHmA=
+github.com/muesli/cancelreader v0.2.2/go.mod h1:3XuTXfFS2VjM+HTLZY9Ak0l6eUKfijIfMUZ4EgX0QYo=
+github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
+github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
+github.com/xo/terminfo v1.0.0 h1:2ZpYzqWzyyytjk3TP6aJVDhkMAkc99/1xKQdA3TDTBY=
+github.com/xo/terminfo v1.0.0/go.mod h1:RbqR21r5mrJuqunuUZ/Dhy/avygyECGrLceyNeo4LiM=
+golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
+golang.org/x/net v0.63.0/go.mod h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig=
+golang.org/x/sync v0.22.0 h1:SZjpbeLmrCk4xhRSZFNZW5gFUeCeFgjekvI/+gfScek=
+golang.org/x/sync v0.22.0/go.mod h1:9xrNwdLfx4jkKbNva9FpL6vEN7evnE43NNNJQ2LF3+0=
+golang.org/x/sync v0.25.0 h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=
+golang.org/x/sync v0.25.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=
+golang.org/x/sys v0.47.0 h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+golang.org/x/sys v0.47.0/go.mod h1:4GL1E5IUh+htKOUEOaiffhrAeqysfVGipDYzABqnCmw=
+golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
+golang.org/x/sys v0.50.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
+
+<=========== END OF FILE: go.sum ===========>
+
+<=========== START OF FILE: internal/args/parser.go ===========>
+package args
+
+import (
+	"fmt"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const (
+	HelpFlag      = "--help"
+	LinksFlag     = "--links"
+	OutputDirFlag = "--output-dir"
+
+	MaxWorkersFlag = "--max-workers"
+	TimeoutFlag    = "--timeout"
+	OneFileFlag    = "--one-file"
+)
+
+func validateURL() {
+
+}
+
+func getLinks(args []string) ([]*url.URL, error) {
+
+	var links []*url.URL
+
+	needStoreLink := false
+
+	for _, arg := range args {
+
+		if arg == LinksFlag {
+			needStoreLink = true
+			continue
+		}
+
+		if strings.HasPrefix(arg, "--") {
+			break
+		}
+
+		if !needStoreLink {
+			continue
+		}
+
+		u, err := url.ParseRequestURI(arg)
+
+		if err != nil {
+			return nil, fmt.Errorf("invalid link URL was present: %w", err)
+		}
+
+		links = append(links, u)
+	}
+
+	if len(links) == 0 {
+		return nil, fmt.Errorf("no link URL was present")
+	}
+
+	return links, nil
+}
+
+func hasArg(args []string, arg string) bool {
+	return slices.Contains(args, arg)
+}
+
+func getValue(args []string, arg string) string {
+	index := slices.Index(args, arg)
+
+	if index == -1 {
+		return ""
+	}
+
+	return args[index+1]
+}
+
+func getOutputDir(args []string) (string, error) {
+
+	v := getValue(args, OutputDirFlag)
+
+	if v == "" {
+		return "", fmt.Errorf("invalid output dir provided")
+	}
+
+	return v, nil
+
+}
+
+func getMaxWorkers(args []string) (int, error) {
+	v := getValue(args, MaxWorkersFlag)
+
+	if v == "" {
+		return 10, nil
+	}
+
+	n, err := strconv.Atoi(v)
+	if err != nil {
+		return 0, fmt.Errorf("invalid max workers provided: %w", err)
+	}
+
+	return n, nil
+}
+
+func getMaxTimeout(args []string) (int, error) {
+	v := getValue(args, TimeoutFlag)
+
+	if v == "" {
+		return 10, nil
+	}
+
+	n, err := strconv.Atoi(v)
+	if err != nil {
+		return 0, fmt.Errorf("invalid timeout provided: %w", err)
+	}
+
+	return n, nil
+}
+
+func GetArgs(args []string) (Args, error) {
+
+	if hasArg(args, HelpFlag) {
+		return Args{
+			HelpMode: true,
+		}, nil
+	}
+
+
+
+	links, err := getLinks(args)
+	if err != nil {
+		return Args{}, err
+	}
+
+	outputDir, err := getOutputDir(args)
+	if err != nil {
+		return Args{}, err
+	}
+
+	maxWorkers, err := getMaxWorkers(args)
+	if err != nil {
+		return Args{}, err
+	}
+	timeout, err := getMaxTimeout(args)
+	if err != nil {
+		return Args{}, err
+	}
+
+	return Args{
+		Links:         links,
+		OutputDirPath: outputDir,
+
+		MaxWorkers: maxWorkers,
+		Timeout:    time.Duration(timeout) * time.Second,
+		OneFile:    hasArg(args, OneFileFlag),
+	}, nil
+
+}
+
+<=========== END OF FILE: internal/args/parser.go ===========>
+
+<=========== START OF FILE: internal/args/types.go ===========>
+package args
+
+import (
+	"net/url"
+	"time"
+)
+
+type Args struct {
+	Links         []*url.URL
+	OutputDirPath string
+	HelpMode      bool
+
+	MaxWorkers int
+	Timeout    time.Duration
+	OneFile    bool
+}
+
+<=========== END OF FILE: internal/args/types.go ===========>
+
+<=========== START OF FILE: internal/normalizer/file.go ===========>
+package normalizer
+
+import "strings"
+
+func FormatFileName(s string) string {
+
+	s = strings.ReplaceAll(s, "https://", "")
+	s = strings.ReplaceAll(s, "http://", "")
+	s = strings.ReplaceAll(s, "/", ".")
+
+	s = strings.ReplaceAll(s, ".html", "")
+
+
+
+	return s + ".txt"
+}
+
+<=========== END OF FILE: internal/normalizer/file.go ===========>
+
+<=========== START OF FILE: internal/normalizer/html.go ===========>
+package normalizer
+
+import (
+
+	"slices"
+	"strings"
+
+	"golang.org/x/net/html"
+)
+
+func GetText(phtml string) (string, error) {
+	doc, err := html.Parse(strings.NewReader(phtml))
+
+	if err != nil {
+		return "", err
+	}
+
+	b := &strings.Builder{}
+
+	for d := range doc.Descendants() {
+
+		if d.Type == html.TextNode {
+
+			var skipPattern = []string{
+				"iframe",
+				"script",
+				"style",
+				"body",
+				"head",
+			}
+
+			if slices.Index(skipPattern, d.Parent.Data) != -1 {
+				continue
+			}
+
+			td := strings.TrimSpace(d.Data)
+
+			if td == "" {
+				continue
+			}
+
+			b.WriteString(td)
+			b.WriteByte('\n')
+		}
+	}
+
+	return b.String(), nil
+}
+
+type NormalizedURL struct {
+	URL     string
+	Content string
+}
+
+<=========== END OF FILE: internal/normalizer/html.go ===========>
+
+<=========== START OF FILE: internal/parser/file.go ===========>
+package parser
+
+import (
+	"deadrush/internal/normalizer"
+	"strings"
+
+	"os"
+
+	"golang.org/x/sync/errgroup"
+)
+
+func saveContentFile(fp, fc string) error {
+
+	f, err := os.Create(fp)
+	if err != nil {
+		return err
+	}
+	defer func(f *os.File) {
+		_ = f.Close()
+	}(f)
+
+	_, err = f.WriteString(fc)
+
+	return err
+}
+
+func SaveParsedFiles(urls []normalizer.NormalizedURL, dir string) error {
+	if err := os.MkdirAll(dir, 0750); err != nil {
+		return err
+	}
+
+	var wg errgroup.Group
+	for _, u := range urls {
+		wg.Go(func() error {
+			return saveContentFile(dir+"/"+normalizer.FormatFileName(u.URL), u.Content)
+		})
+	}
+
+	err := wg.Wait()
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func SaveParsedFile(urls []normalizer.NormalizedURL, dir string) error {
+	if err := os.MkdirAll(dir, 0750); err != nil {
+		return err
+	}
+
+	sb := strings.Builder{}
+
+	for _, u := range urls {
+		sb.WriteString("<=========== START OF FILE ==============>\n")
+		sb.WriteString("<=========== START OF FILE METADATA ==============>\n")
+		sb.WriteString("FILENAME: ")
+		sb.WriteString(dir + "/" + normalizer.FormatFileName(u.URL))
+		sb.WriteByte('\n')
+		sb.WriteString("PARSED FROM: ")
+		sb.WriteString(dir + "/" + normalizer.FormatFileName(u.URL))
+		sb.WriteByte('\n')
+		sb.WriteString("<=========== END OF FILE METADATA ==============>\n")
+		sb.WriteByte('\n')
+		sb.WriteString(u.Content)
+		sb.WriteByte('\n')
+		sb.WriteString("<=========== END OF FILE ==============>")
+		sb.WriteByte('\n')
+	}
+
+	return saveContentFile(dir+"/output.txt", sb.String())
+}
+
+<=========== END OF FILE: internal/parser/file.go ===========>
+
+<=========== START OF FILE: internal/parser/types.go ===========>
+package parser
+
+type ParsedLink struct{
+
+	Url string
+	Content string
+
+}
+
+<=========== END OF FILE: internal/parser/types.go ===========>
+
+<=========== START OF FILE: internal/parser/web.go ===========>
+package parser
+
+import (
+
+	"deadrush/internal/normalizer"
+	"fmt"
+	"io"
+	"net/http"
+	"sync"
+)
+
+func ParseURLContent(url string, c *http.Client) (ParsedLink, error) {
+	var p ParsedLink
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return p, err
+	}
+
+	resp, err := c.Do(req)
+	if err != nil {
+		return p, err
+	}
+	defer func(Body io.ReadCloser) {
+		err := Body.Close()
+		if err != nil {
+			fmt.Println("error closing body")
+		}
+	}(resp.Body)
+
+	if resp.StatusCode != http.StatusOK {
+		return p, fmt.Errorf("invalid status code: %d", resp.StatusCode)
+	}
+
+	bytes, err := io.ReadAll(resp.Body)
+
+	if err != nil {
+		return p, err
+	}
+
+	return ParsedLink{
+		Url:     url,
+		Content: string(bytes),
+	}, nil
+}
+
+func ConcurrentParse(links []string, workers int, c *http.Client) []normalizer.NormalizedURL {
+
+	out := make(chan normalizer.NormalizedURL)
+	if workers < 1 {
+		workers = 1
+	}
+	semaphore := make(chan struct{}, workers)
+
+	var wg sync.WaitGroup
+	for _, link := range links {
+		wg.Go(func() {
+			semaphore <- struct{}{}
+			defer func() { <-semaphore }()
+			respHTML, err := ParseURLContent(link, c)
+
+			if err != nil {
+				fmt.Printf("Error parsing %s: %s\n", link, err)
+			}
+
+			text, err := normalizer.GetText(respHTML.Content)
+
+			if err != nil {
+				fmt.Printf("Error parsing %s: %s\n", link, err)
+				return
+			}
+
+			out <- normalizer.NormalizedURL{
+				Content: text,
+				URL:     link,
+			}
+		})
+
+	}
+
+	go func() {
+		wg.Wait()
+		close(out)
+	}()
+
+	var res []normalizer.NormalizedURL
+
+	for u := range out {
+
+		res = append(res, u)
+	}
+
+	return res
+}
+
+<=========== END OF FILE: internal/parser/web.go ===========>
+
+<=========== START OF FILE: internal/util/help.go ===========>
+package util
+
+<=========== END OF FILE: internal/util/help.go ===========>
