@@ -17,7 +17,7 @@ Requires **Go 1.27+**.
 
 ```bash
 git clone https://github.com/KamikottoGG/Deadrush
-cd https://github.com/KamikottoGG/Deadrush
+cd Deadrush
 go mod tidy
 ```
 
